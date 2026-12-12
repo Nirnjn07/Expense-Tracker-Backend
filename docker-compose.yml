@@ -18,6 +18,7 @@ services:
 
   # 2. The Spring Boot Application Container
   expense-backend:
+	image: ghcr.io/nirnjn07/expense-tracker-backend:latest
     build: .
     container_name: expense_springboot
     ports:
