@@ -40,15 +40,20 @@ jobs:
           docker build -t ghcr.io/nirnjn07/expense-tracker:latest .
           docker push ghcr.io/nirnjn07/expense-tracker:latest
   deploy:
-	needs: build-and-test-job
+    needs: build-and-test-job # Verify whether the trailing '-' is part of your job name
     runs-on: ubuntu-latest
-    permissions:
-         packages: read
-    steps:
-		name: Deploy to EC2 
-		uses: appleboy/ssh-action@v0.1.5
-		with:
-			host: ${{ secrets.EC2_HOST }}
-			username: ${{ secrets.EC2_USER }}
-			key: ${{ secrets.EC2_SSH_KEY }}
-			script: cd ~ echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin docker compose pull expense-backend docker compose up -d docker image prune -f
+      permissions:
+      packages: read
+      steps:
+        - name: Deploy to AWS EC2 via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker compose pull expense-backend
+            docker compose up -d
+		              docker image prune -f
